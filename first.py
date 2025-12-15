@@ -1,108 +1,172 @@
 import streamlit as st
+from datetime import datetime
+import base64
+st.set_page_config(page_title="个人简历生成器", page_icon="", layout="wide")
+# 设置页面配置
+st.set_page_config(
+    page_title="个人简历生成器",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
-# ========== 自定义样式：美化简介卡片+按钮 ==========
+# 自定义CSS样式
+def local_css(file_name):
+    with open(file_name) as f:
+        st.markdown(f'<style>{f.read()}</style>', unsafe_allow_html=True)
+
+# 注入自定义样式
 st.markdown("""
-    <style>
-    /* 视频简介卡片样式 */
-    .intro-card {
-        background: linear-gradient(120deg, #f5f7fa 0%, #e4eaf5 100%);
-        padding: 25px;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        margin: 15px 0;
-        border: 1px solid #e0e6f0;
+<style>
+    .main-header {
+        font-size: 24px;
+        color: #1E88E5;
+        font-weight: bold;
+        margin-bottom: 20px;
     }
-    /* 当前集数标题 */
-    .current-ep {
-        font-size: 20px;
-        font-weight: 700;
-        color: #165dff;
-        margin: 0 0 12px 0;
+    .section-header {
+        font-size: 18px;
+        color: #263238;
+        font-weight: bold;
+        margin-top: 15px;
+        margin-bottom: 10px;
+        border-bottom: 2px solid #1E88E5;
+        padding-bottom: 5px;
     }
-    /* 搞笑简介文本 */
-    .ep-desc {
-        font-size: 15px;
-        color: #333;
-        line-height: 1.8;  /* 增大行高，读起来不挤 */
-        margin: 0;
-        white-space: pre-line;  /* 支持换行显示 */
+    .resume-container {
+        background-color: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        height: 100%;
     }
-    /* 按钮间距优化 */
-    div[data-testid="column"] > button {
-        margin: 5px 0;
+    .info-label {
+        font-weight: bold;
+        color: #546E7A;
     }
-    </style>
+    .form-input {
+        margin-bottom: 15px;
+    }
+</style>
 """, unsafe_allow_html=True)
 
-st.title('兄弟们，开武魂！')
+# 页面标题
+st.markdown('<h1 class="main-header">📄 个人简历生成器</h1>', unsafe_allow_html=True)
 
-# 视频数据：
-video_arr = [
-    {
-        'url':'https://www.w3school.com.cn/example/html5/mov_bbb.mp4',
-        'episode':1,
-        'title':'第一集：武魂觉醒',
-        'funny_desc': '''
-唐三觉醒蓝银草武魂，当场蚌埠住了：这玩意儿能打过谁？
-大师反手一个大逼兜：小子，这可是顶级武魂！
-唐三：？？？（主打一个差生文具多，菜但装备牛）
-觉醒完还得藏昊天锤，生怕被人抢，主打一个小心眼子拉满～
-        '''
-    },
-    {
-        'url':'https://www.w3schools.com/html/movie.mp4',
-        'episode':2,
-        'title':'第二集：史莱克入学',
-        'funny_desc': '''
-史莱克招生处标语：只收怪物！
-唐三：我蓝银草+昊天锤，够怪不？
-门卫大爷：滚，我们只要有头发的（误）！
-最后靠小舞的兔子蹬鹰绝技，才勉强混进校门，
-史莱克：面子不重要，有挂就行～
-        '''
-    },
-    {
-        'url':'https://media.w3.org/2010/05/sintel/trailer.mp4',
-        'episode':3,
-        'title':'第三集：首次魂环猎杀',
-        'funny_desc': '''
-第一次猎杀魂环就遇上百年曼陀罗蛇，唐三直接开「挂王模式」！
-左手蓝银草捆人，右手昊天锤藏裤裆，
-吓得魂兽连夜扛着火车跑路：这小子不按套路出牌！
-最后魂环到手，唐三：就这？（装杯界的天花板）
-        '''
-    }
-]
+# 创建两列布局
+col1, col2 = st.columns([1, 1.5])
 
-# 初始化会话状态（记录当前播放集数索引）
-if 'ind' not in st.session_state:
-    st.session_state['ind'] = 0
+with col1:
+    st.markdown('<h3 class="section-header">个人信息表单</h3>', unsafe_allow_html=True)
+    
+    # 基本信息
+    name = st.text_input("姓名", "龙昕臻", key="name")
+    
+    # 联系信息
+    phone = st.text_input("电话", "1377765438", key="phone")
+    email = st.text_input("邮箱", "32811@qq.com", key="email")
+    
+    # 个人信息
+    col1_1, col1_2 = st.columns(2)
+    with col1_1:
+        gender = st.radio("性别", ["男", "女", "其他"], index=0)
+    with col1_2:
+        birth_date = st.date_input("出生日期", datetime(2001, 6, 7))
+    
+    education = st.selectbox("学历", ["本科", "专科", "硕士", "博士", "其他"], index=0)
+    
+    # 求职信息
+    job_title = st.text_input("求职意向", "软件工程师", key="job_title")
+    
+    exp_years = st.slider("工作经验（年）", 0, 10, 3)
+    salary_expect = st.slider("期望薪资（元/月）", 5000, 50000, 15000, step=1000)
+    
+    # 专业技能
+    st.markdown('<h4 class="section-header">专业技能</h4>', unsafe_allow_html=True)
+    
+    skills = {}
+    skill_cols = st.columns(2)
+    with skill_cols[0]:
+        skills["Python"] = st.slider("Python", 0, 100, 85)
+        skills["HTML/CSS"] = st.slider("HTML/CSS", 0, 100, 75)
+        skills["JavaScript"] = st.slider("JavaScript", 0, 100, 65)
+    with skill_cols[1]:
+        skills["Java"] = st.slider("Java", 0, 100, 60)
+        skills["SQL"] = st.slider("SQL", 0, 100, 80)
+        skills["机器学习"] = st.slider("机器学习", 0, 100, 50)
+    
+    # 个人简介
+    st.markdown('<h4 class="section-header">个人简介</h4>', unsafe_allow_html=True)
+    intro = st.text_area(
+        "",
+        "本人拥有3年软件开发经验，熟悉Python、Java等编程语言，具备良好的编程习惯和问题解决能力。曾参与多个大型项目的开发与维护，具有良好的团队协作精神和沟通能力。",
+        height=100
+    )
+    
+    # 项目经验
+    st.markdown('<h4 class="section-header">项目经验</h4>', unsafe_allow_html=True)
+    project = st.text_area(
+        "",
+        "1. 电商平台重构项目：负责后端API开发，使用Python Flask框架，优化了数据库查询，使系统响应速度提升30%。\n\n2. 数据分析平台：参与数据处理模块开发，使用Pandas和NumPy进行数据清洗和分析，为业务决策提供支持。",
+        height=150
+    )
+    
+    # 上传头像
+    st.markdown('<h4 class="section-header">上传头像</h4>', unsafe_allow_html=True)
+    uploaded_file = st.file_uploader("选择图片", type=["jpg", "jpeg", "png"])
 
-# 播放当前选中的视频
-st.video(video_arr[st.session_state['ind']]['url'], autoplay=True)
+with col2:
+    st.markdown('<h3 class="section-header">简历实时预览</h3>', unsafe_allow_html=True)
+    
+    # 简历容器
+    with st.container():
+        st.markdown('<div class="resume-container">', unsafe_allow_html=True)
+        
+        # 顶部信息 - 姓名和头像
+        header_col1, header_col2 = st.columns([3, 1])
+        with header_col1:
+            st.markdown(f'<h1 style="color:#1E88E5;">{name}</h1>', unsafe_allow_html=True)
+            st.markdown(f'<p style="font-size:16px;">{job_title}</p>', unsafe_allow_html=True)
+        with header_col2:
+            if uploaded_file is not None:
+                st.image(uploaded_file, width=120, caption="个人头像")
+            else:
+                # 使用默认头像
+                st.image("https://picsum.photos/id/1005/120/120", width=120, caption="个人头像")
+        
+        # 基本信息
+        st.markdown('<h4 class="section-header">基本信息</h4>', unsafe_allow_html=True)
+        info_col1, info_col2 = st.columns(2)
+        with info_col1:
+            st.markdown(f'<p><span class="info-label">性别：</span>{gender}</p>', unsafe_allow_html=True)
+            st.markdown(f'<p><span class="info-label">学历：</span>{education}</p>', unsafe_allow_html=True)
+            st.markdown(f'<p><span class="info-label">工作经验：</span>{exp_years}年</p>', unsafe_allow_html=True)
+        with info_col2:
+            st.markdown(f'<p><span class="info-label">出生日期：</span>{birth_date.strftime("%Y-%m-%d")}</p>', unsafe_allow_html=True)
+            st.markdown(f'<p><span class="info-label">期望薪资：</span>{salary_expect}元/月</p>', unsafe_allow_html=True)
+            st.markdown(f'<p><span class="info-label">电话：</span>{phone}</p>', unsafe_allow_html=True)
+            st.markdown(f'<p><span class="info-label">邮箱：</span>{email}</p>', unsafe_allow_html=True)
+        
+        # 个人简介
+        st.markdown('<h4 class="section-header">个人简介</h4>', unsafe_allow_html=True)
+        st.markdown(f'<p>{intro}</p>', unsafe_allow_html=True)
+        
+        # 专业技能
+        st.markdown('<h4 class="section-header">专业技能</h4>', unsafe_allow_html=True)
+        for skill, level in skills.items():
+            st.markdown(f'<p>{skill}</p>', unsafe_allow_html=True)
+            st.progress(level)
+        
+        # 项目经验
+        st.markdown('<h4 class="section-header">项目经验</h4>', unsafe_allow_html=True)
+        st.markdown(f'<p>{project.replace("\n", "<br>")}</p>', unsafe_allow_html=True)
+        
+        st.markdown('</div>', unsafe_allow_html=True)
 
-# 简介区域 
-current_video = video_arr[st.session_state['ind']]
-st.markdown(f"""
-    <div class="intro-card">
-        <p class="current-ep">当前播放：第{current_video['episode']}集 · {current_video['title']}</p>
-        <p class="ep-desc">{current_video['funny_desc'].strip()}</p>
-    </div>
-""", unsafe_allow_html=True)
-
-# 切换集数的函数
-def play(i):
-    st.session_state['ind'] = int(i)
-
-# 集数按钮：三集一行 + 当前集高亮 
-cols = st.columns(3)  # 创建3列布局
-for idx, video in enumerate(video_arr):
-    with cols[idx % 3]:  # 自动换行（3个一组）
-        # 当前播放的集数按钮高亮（蓝色主按钮）
-        st.button(
-            f'第{video["episode"]}集',
-            use_container_width=True,
-            on_click=play,
-            args=(idx,),
-            type="primary" if idx == st.session_state['ind'] else "secondary"
-        )
+# 添加底部按钮
+col_btn1, col_btn2 = st.columns(2)
+with col_btn1:
+    if st.button("下载简历 (PDF)"):
+        st.info("PDF生成功能即将上线，敬请期待！")
+with col_btn2:
+    if st.button("重置表单"):
+        st.experimental_rerun()
